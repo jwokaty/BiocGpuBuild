@@ -19,9 +19,8 @@
 
 ## Decision
 
-Create a new, dedicated repository. Working name: `bioc-gpu-build`; the
-organization is TBD. It is the only repository allowed to use the GPU runner
-group.
+Create a new, dedicated repository: `jwokaty/BiocGpuBuild`. It is the only
+repository allowed to use the GPU runners.
 
 ```
 .github/
@@ -71,8 +70,24 @@ CLAUDE.md
 - Nothing else runs GPU jobs, so the GPU runner group stays dedicated to this
   repo.
 
+### Personal account for now
+
+The repository starts under the personal account `jwokaty`, for design work
+and the first test runs on one host. A personal account has two limits:
+
+- **No runner groups.** A self-hosted runner can be attached only to this
+  repository, so the "only this repo" boundary holds by construction. Runners
+  cannot, however, be restricted to `build.yml` alone. Any workflow in this
+  repo could target them, so CLAUDE.md rule 5 and review of every change
+  under `.github/workflows/` are the only guard.
+- **Environments.** Environments with required reviewers (ADR 0001) are
+  available on personal repositories only when the repository is public.
+
+Before production, transfer the repository to an organization and move the
+runners into a runner group restricted to this repository and workflow.
+
 ## Open questions
 
-- What is the organization, and what is the final repository name?
+- Which organization should the repository move to before production?
 - Is a public or private repo preferred? Public logs are standard for
   r-universe. Private repos affect Environment availability.

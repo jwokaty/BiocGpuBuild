@@ -166,8 +166,9 @@ package, or a list). See ADR 0001.
   change?
 
 ### GitHub (needs the user)
-- Which organization, and what is the new repo called (working name:
-  `bioc-gpu-build`)?
+- The repo is `jwokaty/BiocGpuBuild`, a personal account. Which
+  organization should it move to before production? Runner groups and
+  workflow-restricted runners exist only in organizations (see ADR 0002).
 - Who are the reviewers (CODEOWNERS and the Environment's required
   reviewers)?
 - Can we create runner groups and Environments in that organization?
