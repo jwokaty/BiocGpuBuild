@@ -4,6 +4,7 @@
 - Date: 2026-10-15
 - Deciders: TBD
 - Supersedes: none
+- Superseded in part by: 0004 (the approval mechanism in decision item 3; updated 2026-12-08)
 
 ## Context
 
@@ -37,11 +38,14 @@ Which packages run today:
    need no extra approval.
 3. **Manual runs of anything else** need approval. That includes a submission
    in `biocstaging`, or a package that does not declare `GPU_reliance`.
-   - The GPU job for these runs references a GitHub Environment (working
-     name `gpu-untrusted`) with required reviewers, drawn from
-     `Bioconductor/packagereviewers` or a named subset.
-   - The reviewer approves a specific run, which means a specific package
-     and ref.
+   - For a submission in `biocstaging`, the approval is `/approve` from a
+     member of `Bioconductor/packagereviewers` on the submission's
+     BiocContributions issue, as described in ADR 0004. This replaces the
+     GitHub Environment (`gpu-untrusted`) with required reviewers that this
+     ADR first proposed.
+   - For any other package that is not on the list, the approval mechanism is
+     not decided yet.
+   - The approval applies to a specific package and commit.
 4. Submissions are never built on GPU runners automatically, from issue
    events or from labels.
 5. Changes to this repo's workflows need review (branch protection plus
@@ -49,8 +53,8 @@ Which packages run today:
 
 ## Options considered
 
-1. **Allowlist from `.BBSoptions` plus an Environment gate for exceptions**
-   (chosen).
+1. **Allowlist from `.BBSoptions` plus an approval gate for exceptions**
+   (chosen; the gate is described in ADR 0004).
    - It keeps today's trust boundary, which is accepted packages only.
    - It keeps a reviewed path for submissions.
 2. **Build every `biocstaging` submission that declares `GPU_reliance`.**
@@ -68,10 +72,10 @@ Which packages run today:
 
 ## Consequences
 
-- The workflow needs two GPU jobs, or one job with a conditional
-  `environment:`:
-  - one without an Environment for allowlisted packages,
-  - one with the protected Environment for everything else.
+- The workflow has two paths:
+  - a scheduled path for allowlisted packages, with no approval,
+  - a path for approved submissions, started with `workflow_dispatch` after
+    `/approve` on the BiocContributions issue, with input checks (ADR 0004).
 
   The selector decides which path a package takes.
 - The selector's matching rule must stay byte-for-byte compatible with BBS.
@@ -82,9 +86,8 @@ Which packages run today:
 
 ## Open questions
 
-- Who are the reviewers for `gpu-untrusted`?
-- Can Environments with required reviewers be created in the target
-  organization (on a private repo this depends on the plan)?
+- Which approval mechanism applies to packages that are not submissions and
+  not on the list?
 - Is the list of packages read from the universe API or from the registry?
 - Does a package that is accepted but marked `optional` need GPU runs on every
   schedule, or only when it changes?

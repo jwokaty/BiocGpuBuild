@@ -25,19 +25,24 @@
 
 ## Decision
 
-Submissions run on the GPU only after a reviewer or admin approves them on
-the BiocContributions issue. Results are collected by an internal system
+Submissions run on the GPU only after a member of the
+`Bioconductor/packagereviewers` team approves them on the BiocContributions
+issue. Results are collected by an internal system
 that pulls them from GitHub.
 
 1. **Eligibility.** A `biocstaging` package is eligible for a GPU build when
    all of these hold:
    - its standard build passed at a commit,
-   - its `.BBSoptions` declares `GPU_reliance` as exactly `required` or
-     `optional` (the same rule as ADR 0001), and
+   - that commit is approved (item 2),
+   - its `.BBSoptions` at that commit declares `GPU_reliance` as exactly
+     `required` or `optional` (the same rule as ADR 0001), and
    - its issue is open.
-2. **Approval.** A reviewer or admin comments `/approve` on the package's
-   BiocContributions issue. The issue is marked with the `administration
-   required` flag (to be confirmed, see Open questions).
+2. **Approval.** A member of the `Bioconductor/packagereviewers` team
+   comments `/approve` on the package's BiocContributions issue. The issue is
+   marked with the `administration required` flag (to be confirmed, see Open
+   questions). After approval, the package becomes visible to the GPU
+   selector, which reads `GPU_reliance` at the approved commit. A package
+   that does not declare it at that commit is not built.
 3. **Starting the run.** A BiocContributions workflow checks who commented,
    then starts `build.yml` in this repository with `workflow_dispatch`. The
    inputs are the package name and the commit SHA. No workflow in this
@@ -48,7 +53,7 @@ that pulls them from GitHub.
    - the package is in `biocstaging`,
    - the commit is the one its standard build passed on,
    - the issue is open and has the flag, and
-   - the approver is allowed to approve.
+   - the approver is a member of `Bioconductor/packagereviewers`.
 5. **One commit.** An approval applies to one commit. A new commit needs a
    new approval.
 6. **Dispatch token.** The token BiocContributions uses can start this
@@ -105,9 +110,14 @@ that pulls them from GitHub.
 ## Open questions
 
 - Can the `administration required` flag be used to mark issues that need
-  `/approve`? If not, which marker should be used?
-- Who is allowed to approve: Core Team members only, or also volunteer
-  reviewers?
+  `/approve`? If not, which marker should be used? This is to be asked of the
+  BiocContributions maintainers.
+- Is the approval process specific to GPU builds, or general to
+  submissions? The answer decides whether `/approve` is used for other
+  purposes too.
+- Should an approver be barred from approving their own submission?
+- Which token reads team membership, and where is it stored? The plan is the
+  validation job in this repository (ADR 0002).
 - How does BiocContributions start the workflow: a fine-grained token or a
   GitHub App?
 - How does this repository learn the commit and status of a package's
