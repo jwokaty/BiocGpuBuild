@@ -4,6 +4,7 @@
 - Date: 2026-10-15
 - Deciders: TBD
 - Supersedes: none
+- Superseded in part by: 0005 (the step actions are copied, not reused)
 - Updated: 2026-12-08, to match ADR 0004 (secrets, Environments, and the number of the candidate image ADR)
 
 ## Context
@@ -30,6 +31,7 @@ repository allowed to use the GPU runners.
   workflows/
     build.yml              # schedule + workflow_dispatch only; selector → source → GPU build → results
     lint.yml               # actionlint + Python tests on GitHub-hosted runners only
+actions/                   # copies of six r-universe step actions; UPSTREAM.md (ADR 0005)
 scripts/
   select_gpu_packages.py   # BBS-compatible GPU_reliance selector
   tests/
@@ -40,9 +42,9 @@ docs/
 CLAUDE.md
 ```
 
-- `build.yml` mirrors the shape of r-universe `build.yml`. It reuses
-  `r-universe-org/actions` step actions, pinned by SHA, rather than copying
-  them.
+- `build.yml` mirrors the shape of r-universe `build.yml`. It uses copies of
+  the `r-universe-org/actions` step actions kept in `actions/`, with the
+  upstream commit recorded in `actions/UPSTREAM.md` (ADR 0005).
 - `lint.yml` can use `pull_request`, because it never targets the GPU runner
   group. It must not have `runs-on` labels that match GPU runners.
 - No secrets are stored in this repository, with one exception: a token that
@@ -70,9 +72,9 @@ CLAUDE.md
 
 ## Consequences
 
-- We maintain the SHA pins to `r-universe-org/actions` ourselves.
+- We apply upstream changes to the copied actions ourselves (ADR 0005).
 - The image build lives either here (`image/`) or in `bioconductor_salt`. That
-  is decided with the image choice (candidate ADR 0005).
+  is decided with the image choice (candidate ADR 0006).
 - Nothing else runs GPU jobs, so the GPU runner group stays dedicated to this
   repo.
 

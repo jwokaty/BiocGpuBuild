@@ -110,7 +110,7 @@ that pulls them from GitHub.
 - The internal system needs a token and a schedule for pulling artifacts.
 - ADR 0001 needs updating to match this ADR.
 - ADR 0002 refers to ADR 0004 as the candidate for the image choice. That
-  candidate becomes ADR 0005.
+  candidate becomes ADR 0006 (ADR 0005 is about the r-universe actions).
 - We revisit this if the flag cannot be used, or if the pulling system
   cannot be built.
 
