@@ -1,4 +1,4 @@
-# 0001. Run only accepted Bioconductor packages that declare GPU_reliance, with human approval for anything else
+# 0001. Run only accepted Bioconductor packages that declare GPU_reliance, and approved submissions
 
 - Status: Proposed
 - Date: 2026-10-15
@@ -36,16 +36,16 @@ Which packages run today:
    reviewed.
 2. **Manual runs** (`workflow_dispatch`) of a package that is on that list
    need no extra approval.
-3. **Manual runs of anything else** need approval. That includes a submission
-   in `biocstaging`, or a package that does not declare `GPU_reliance`.
-   - For a submission in `biocstaging`, the approval is `/approve` from a
-     member of `Bioconductor/packagereviewers` on the submission's
-     BiocContributions issue, as described in ADR 0004. This replaces the
-     GitHub Environment (`gpu-untrusted`) with required reviewers that this
-     ADR first proposed.
-   - For any other package that is not on the list, the approval mechanism is
-     not decided yet.
+3. **The only other packages that run** are submissions in `biocstaging`
+   that have been approved.
+   - The approval is `/approve` from a member of
+     `Bioconductor/packagereviewers` on the submission's BiocContributions
+     issue, as described in ADR 0004. This replaces the GitHub Environment
+     (`gpu-untrusted`) with required reviewers that this ADR first proposed.
    - The approval applies to a specific package and commit.
+   - Any other package is blocked. That includes a package that is neither on
+     the list in item 1 nor a submission, and a manual run of such a package.
+     The approval process applies only to submissions.
 4. Submissions are never built on GPU runners automatically, from issue
    events or from labels.
 5. Changes to this repo's workflows need review (branch protection plus
@@ -86,8 +86,6 @@ Which packages run today:
 
 ## Open questions
 
-- Which approval mechanism applies to packages that are not submissions and
-  not on the list?
 - Is the list of packages read from the universe API or from the registry?
 - Does a package that is accepted but marked `optional` need GPU runs on every
   schedule, or only when it changes?

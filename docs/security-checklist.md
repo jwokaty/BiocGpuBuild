@@ -10,6 +10,7 @@ How to use this list: check an item off when it is done, and add the date and th
 - [ ] A GPU build of a BiocStaging package needs approval. A member of the `Bioconductor/packagereviewers` team approves it with `/approve` on the package's BiocContributions issue, which is marked with the `administration required` flag. (decided; whether the flag can be used for this is still to be confirmed)
 - [ ] Packages already in the Bioconductor universe that declare `GPU_reliance` run on a schedule without approval. (decided, as in ADR 0001)
 - [ ] A BiocStaging package is built on a GPU only after its standard BiocStaging build passed, it declares `GPU_reliance`, and it is approved. The approval applies to one commit. (decided)
+- [ ] A package that is neither on the scheduled list nor an approved BiocStaging submission is refused, including manual runs. Approval applies only to submissions. (decided)
 - [ ] A package whose BiocStaging issue is closed without the `package accepted` label is removed from the GPU list, and its queued runs are cancelled. (decided)
 - [ ] Job containers can reach only the hosts in `docs/design.md` control 8. Hosts are added through reviewed changes, and the rule can be loosened later by a recorded decision. (decided, as in ADR 0003)
 - [ ] An internal system pulls the results from GitHub artifacts. The GPU VM does not connect to any internal system. (decided)

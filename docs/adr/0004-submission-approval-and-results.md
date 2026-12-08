@@ -65,7 +65,11 @@ that pulls them from GitHub.
    package eligible again after a new standard build and a new approval.
    Accepted packages follow the scheduled flow for packages in the
    Bioconductor universe (ADR 0001, decision item 1), with no approval.
-8. **Results.** The GPU job uploads its results as a GitHub artifact. An
+8. **Everything else is blocked.** A package that is neither on the
+   scheduled list (ADR 0001, decision item 1) nor an approved `biocstaging`
+   submission is not built. The input checks in item 4 refuse manual runs of
+   such packages. The approval process applies only to submissions.
+9. **Results.** The GPU job uploads its results as a GitHub artifact. An
    internal system pulls them with a read-only token limited to this
    repository. The GPU host does not connect to any internal system. The
    pulling side checks `summary.json` against the schema and ignores
