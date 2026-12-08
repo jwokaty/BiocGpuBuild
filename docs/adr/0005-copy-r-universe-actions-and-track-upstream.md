@@ -22,7 +22,9 @@
 - The upstream files changed rarely in the commits read (a few changes in
   recent months), but they do change.
 - CLAUDE.md allows copying code from these repositories if the source and
-  commit are noted.
+  commit are noted. But `r-universe-org/actions` has no license file in the
+  clone read (commit `3205d59`), so copying may not be permitted. `build-source`
+  is MIT. See `docs/findings.md`, "License".
 - The GPU job must have no secrets (rule 2). The upstream workflow passes
   `GITHUB_TOKEN` as `GITHUB_PAT`, so the job definition changes in any case.
 
@@ -31,6 +33,10 @@
 Copy six step actions (the five above plus `bioc-check`) and the files they call into `actions/` in this
 repository, and pin the inner `actions/*` calls by SHA in our copy.
 Record the upstream repository and commit in `actions/UPSTREAM.md`.
+
+This applies only after the r-universe maintainers give permission or add a
+license. Until then, use option 2 (reference by SHA) and record the inner
+unpinned tags as a known exception.
 
 A weekly workflow checks for upstream changes:
 
@@ -75,14 +81,14 @@ names. We keep our changes to the copied files small and list each one in
   example, changes to how `checkstatus` is computed).
 - `docs/findings.md` and `docs/design.md` need the new `actions/` directory
   in the layout. ADR 0002 is updated to point here.
-- The copied files must keep upstream license notices. To confirm: the
-  license of `r-universe-org/actions` (not checked yet).
+- The copied files must keep upstream license notices, once there is a
+  license.
 - We revisit this if upstream changes weekly and the review becomes a burden
   (then consider option 4), or if upstream publishes tags.
 
 ## Open questions
 
-- License of `r-universe-org/actions`, and whether a note in
-  `UPSTREAM.md` is enough.
+- Ask the r-universe maintainers for permission to copy, or for a license on
+  `actions`. Who asks, and where (issue on `r-universe-org/actions`).
 - Should the check also watch `r-universe-org/base-image`? The CUDA image
   is built on it (to be decided in ADR 0006).

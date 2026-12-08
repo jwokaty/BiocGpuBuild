@@ -115,13 +115,18 @@ opens an issue when upstream changes. A maintainer reviews each change.
   To test: whether `bioc-check` needs the package installed, which fails
   without CUDA on that runner.
 - R versions follow Bioconductor: R 4.7 for devel and R 4.6 for release.
-  The Linux GPU job runs once per version, `x86_64` only, the same two-job
-  shape as the r-universe Linux matrix (`devel`, `release`).
-  This means two CUDA images, one per R version, each pinned by digest.
-  Not decided: whether the GPU job runs both versions every time, or only the
-  one that matches the package's Bioconductor branch (BiocStaging submissions
-  target devel). Needs an answer before `build.yml` is written.
-- The actions are copied and tracked as in ADR 0005 (proposed).
+  BiocStaging submissions follow Bioconductor devel, so they get one Linux
+  GPU job on R 4.7 (`devel`), `x86_64` only. Scheduled packages already in
+  Bioconductor are built for devel (R 4.7) and release (R 4.6), the same
+  two-job shape as the r-universe Linux matrix. This needs one CUDA image per
+  R version, each pinned by digest. Not decided: whether scheduled packages
+  run both versions on every run.
+- `bioc-check` does not need the package installed. The r-universe
+  `bioconductor` job only runs `linux-prep`, `linux-deps` (dependencies) and
+  `bioc-check`, and `bioccheck.R` runs `BiocCheck()` on the source tarball.
+  It runs fine without CUDA. (Confirmed from the sources, not run.)
+- The actions are copied and tracked as in ADR 0005 (proposed), if
+  r-universe permits copying (see "License" below).
 
 ## Ways to get CUDA into the container
 
@@ -174,6 +179,16 @@ should be allowed, but I have not confirmed it on a self-hosted runner.
 Because `--network` is not available, network limits for the job must come
 from the host or VM, not from the workflow.
 
+## License
+
+In the clones, `r-universe-org/actions`, `workflows` and `base-image` have no
+license file and no license text in their README. `build-source` has an MIT
+`LICENSE`. I could not read the license shown on GitHub (API access to those
+repositories is not enabled in this session), so this is from the files only.
+Without a license, copying is not clearly permitted. Using the actions by
+reference (not copying) does not need a license from us. Ask the r-universe
+maintainers for permission or a license before copying (ADR 0005).
+
 ## Effect on the egress allow-list
 
 The base image and r-universe profiles reach hosts that `docs/design.md`
@@ -199,8 +214,8 @@ expect.
 
 ## Open questions
 
-1. Does the GPU job run both R 4.7 and 4.6, or only the one for the
-   package's Bioconductor branch? (Draft ADR 0005 covers only the actions.)
+1. Do scheduled packages run on both R 4.7 and 4.6 every time?
+   (BiocStaging submissions run R 4.7 only.)
 2. CUDA version for the image, and the driver version on the Jetstream2 GPU.
 3. Does GCC on Ubuntu 26.04 work with that nvcc, and does RbowtieCuda build?
 4. Can rootless Docker run `--gpus all` for runner container jobs? (Toolkit
