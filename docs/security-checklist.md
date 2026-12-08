@@ -7,9 +7,10 @@ How to use this list: check an item off when it is done, and add the date and th
 
 ## 1. Decisions this checklist assumes
 
-- [ ] A GPU build of a BiocStaging package needs approval. A reviewer or admin approves it with `/approve` on the package's BiocContributions issue, which is marked with the `administration required` flag. (decided; whether the flag can be used for this is still to be confirmed)
+- [ ] A GPU build of a BiocStaging package needs approval. A member of the `Bioconductor/packagereviewers` team approves it with `/approve` on the package's BiocContributions issue, which is marked with the `administration required` flag. (decided; whether the flag can be used for this is still to be confirmed)
 - [ ] Packages already in the Bioconductor universe that declare `GPU_reliance` run on a schedule without approval. (decided, as in ADR 0001)
 - [ ] A BiocStaging package is built on a GPU only after its standard BiocStaging build passed, it declares `GPU_reliance`, and it is approved. The approval applies to one commit. (decided)
+- [ ] A package that is neither on the scheduled list nor an approved BiocStaging submission that declares `GPU_reliance` is refused, including manual runs. Approval applies only to submissions. (decided)
 - [ ] A package whose BiocStaging issue is closed without the `package accepted` label is removed from the GPU list, and its queued runs are cancelled. (decided)
 - [ ] Job containers can reach only the hosts in `docs/design.md` control 8. Hosts are added through reviewed changes, and the rule can be loosened later by a recorded decision. (decided, as in ADR 0003)
 - [ ] An internal system pulls the results from GitHub artifacts. The GPU VM does not connect to any internal system. (decided)
@@ -100,7 +101,8 @@ ADR 0004 (Proposed) records the approval mechanism (`/approve` on the BiocContri
 ## 8. Workflow repository
 
 - [ ] Allow only `workflow_dispatch` and `schedule` triggers on workflows that use the GPU runners. No `pull_request`, no fork-triggered events.
-- [ ] If a BiocContributions workflow handles `/approve` and then starts the GPU workflow with `workflow_dispatch`, the GPU repository checks the inputs itself: the package is in BiocStaging, the commit is the one its standard build passed on, the issue has the flag, and the approver is allowed to approve. It does not trust the inputs.
+- [ ] If a BiocContributions workflow handles `/approve` and then starts the GPU workflow with `workflow_dispatch`, the GPU repository checks the inputs itself: the package is in BiocStaging, the commit is the one its standard build passed on, the issue has the flag, and the approver is a member of `Bioconductor/packagereviewers`. It does not trust the inputs.
+- [ ] The token that reads team membership is used only by a validation job on a GitHub-hosted runner. The GPU job receives only the result of that check.
 - [ ] The token that BiocContributions uses to start the GPU workflow can do nothing else, and it is stored where only the approval workflow can read it.
 - [ ] Set the default `GITHUB_TOKEN` permission to read-only, and raise it per job only where needed.
 - [ ] The job that runs package code has no secrets.

@@ -1,6 +1,7 @@
 # Design: Bioconductor GPU builds, r-universe style
 
-Status: draft, 2026-10-15.
+Status: draft, 2026-10-15. Updated 2026-12-08 for ADR 0004 (approval of
+submissions, and pulling of results).
 
 ## Goal
 
@@ -89,6 +90,10 @@ Findings in the r-universe actions that affect us:
      package's `.BBSoptions`.
    - Emits a matrix of the packages with `GPU_reliance` set to `required` or
      `optional`, applying the BBS rule exactly.
+   - For an approved `biocstaging` submission, it reads `.BBSoptions` at the
+     approved commit and checks the approval and the approver (ADR 0004).
+   - It refuses any package that is neither on the list nor an approved
+     submission that declares `GPU_reliance`.
    - Python, `scripts/select_gpu_packages.py`.
    - Inputs (such as a package name from `workflow_dispatch`) arrive via
      `env:`.
@@ -103,11 +108,11 @@ Findings in the r-universe actions that affect us:
    - `permissions: contents: read`. No secrets. No host mounts.
    - Only one job per GPU at a time (`concurrency` group per host, or a
      single runner per GPU).
-4. **Results** (GitHub-hosted runner).
-   - Collects the `Conclude` lines and artifacts and delivers them to the
-     results consumer (Sean's system).
-   - Any credentials for that delivery live only in this job, never in
-     job 3.
+4. **Results**.
+   - Job 3 uploads the `Conclude` lines and artifacts as GitHub artifacts.
+   - An internal system pulls them with a read-only token limited to this
+     repository (ADR 0004). The GPU hosts never connect to it, and this
+     repository stores no credential for sending results.
 5. **Image**.
    - A CUDA-capable R image, pinned by digest. The choice is open (see
      below).
@@ -115,8 +120,12 @@ Findings in the r-universe actions that affect us:
    - Ephemeral runners in a dedicated runner group that is limited to this
      repository. See ADR 0003.
 
-The triggers are `schedule` (the full GPU list) and `workflow_dispatch` (one
-package, or a list). See ADR 0001.
+The triggers are `schedule` (the full GPU list of packages in the Bioconductor
+universe) and `workflow_dispatch`. A `workflow_dispatch` run is either a
+package on that list, or an approved `biocstaging` submission that declares
+`GPU_reliance`, started by BiocContributions after `/approve` from a member of
+`Bioconductor/packagereviewers`. Nothing else runs. See ADR 0001 and
+ADR 0004.
 
 ## Security controls
 
@@ -132,7 +141,12 @@ package, or a list). See ADR 0001.
 4. Issue text, package names and other free text reach scripts only through
    `env:`. Never as `${{ }}` inside `run:`.
 5. The package name from `workflow_dispatch` is checked against
-   `^[A-Za-z][A-Za-z0-9.]*$` and against the selector's list before use.
+   `^[A-Za-z][A-Za-z0-9.]*$` and against the selector's list before use. For
+   a submission, the checks in ADR 0004 also apply: the package is in
+   `biocstaging`, the commit is the one its standard build passed on, the
+   issue is open and flagged, and the approver is a member of
+   `Bioconductor/packagereviewers`. These run in a validation job on a
+   GitHub-hosted runner. The GPU job gets only the result.
 6. Runners are ephemeral: one job, then the runner is destroyed. No workspace,
    R library or container state carries over between packages.
 7. The job container gets no host bind mounts and no Docker socket. It runs
@@ -144,6 +158,11 @@ package, or a list). See ADR 0001.
    - CRAN and Bioconductor mirrors
    - Ubuntu apt mirrors
    - `nvcr.io` if the image is pulled from there
+
+   The list is enforced by domain (a proxy or DNS filtering on the host), and
+   denied requests are logged. A host is added through a reviewed pull
+   request that states the reason. Loosening the rule needs a recorded
+   decision. See `docs/security-checklist.md`, section 6.
 9. Branch protection and CODEOWNERS on this repo. Changes to
    `.github/workflows/` need a reviewer from the named list.
 10. Nobody working on this repo, human or agent, handles runner registration
@@ -169,9 +188,10 @@ package, or a list). See ADR 0001.
 - The repo is `jwokaty/BiocGpuBuild`, a personal account. Which
   organization should it move to before production? Runner groups and
   workflow-restricted runners exist only in organizations (see ADR 0002).
-- Who are the reviewers (CODEOWNERS and the Environment's required
-  reviewers)?
-- Can we create runner groups and Environments in that organization?
+- Who are the reviewers in CODEOWNERS?
+- Can we create runner groups in that organization?
+- Can BiocContributions use the `administration required` flag for `/approve`
+  (ADR 0004)?
 
 ### Data flow
 - How do we list the Bioconductor universe's packages: the
@@ -180,13 +200,14 @@ package, or a list). See ADR 0001.
 - How does the push sync work, and what should trigger a rebuild between
   scheduled runs?
 - Do we take the source tarball from r-universe, or build it ourselves?
-- What does Sean's system need: the `Conclude` lines, the artifacts, the
-  `pkgdata.txt` format, or a push to an endpoint?
+- What does the internal system that pulls results need: the `Conclude`
+  lines, the artifacts, or the `pkgdata.txt` format? Who runs it, and who
+  owns its token?
 - Will r-universe or its consumers accept new names like
   `linux-gpu-release-x86_64`, or should GPU results reuse `linux-*` under a
   separate universe?
 
-### Image (candidate ADR 0004)
+### Image (candidate ADR 0005)
 - Option 1: layer CUDA onto `ghcr.io/r-universe-org/base-image`. This matches
   r-universe's R setup, so the actions work unchanged.
 - Option 2: use `ghcr.io/bioconductor/bioconductor_salt:*nvidia-noble*`. This
@@ -204,10 +225,12 @@ package, or a list). See ADR 0001.
   - accept the transitive tag pins?
 
 ### Test
-- Which package declaring `GPU_reliance` do we use for the first run?
-  - `RbowtieCuda` appears in BBS docs.
+- The first run uses `RbowtieCuda`, which declares `GPU_reliance`.
+  - It is already in Bioconductor, so it takes the scheduled path.
   - It needs a g3.medium-or-larger flavor plus `libthrust-dev` and
     `libcub-dev`.
+  - Its listed system requirements also include the CUDA Toolkit (10 or
+    later), C++20 and cmake, and compiling it needs about 16 GB of RAM.
 
 ## Related finding (outside this project)
 

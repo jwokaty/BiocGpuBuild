@@ -4,6 +4,7 @@
 - Date: 2026-10-15
 - Deciders: TBD
 - Supersedes: none
+- Updated: 2026-12-08, to match ADR 0004 (secrets, Environments, and the number of the candidate image ADR)
 
 ## Context
 
@@ -44,9 +45,14 @@ CLAUDE.md
   them.
 - `lint.yml` can use `pull_request`, because it never targets the GPU runner
   group. It must not have `runs-on` labels that match GPU runners.
-- No secrets are stored in this repository, with one possible exception: a
-  credential for the results job, once we know what Sean's system needs. That
-  secret would be scoped to an Environment that only the results job uses.
+- No secrets are stored in this repository, with one exception: a token that
+  the validation job uses to check that an approver is a member of
+  `Bioconductor/packagereviewers` (ADR 0004). That job runs on a GitHub-hosted
+  runner, never on a GPU runner.
+- Results leave by being pulled by an internal system (ADR 0004), so no
+  credential for sending results is stored here.
+- The token that BiocContributions uses to start the workflow is stored in
+  BiocContributions, not here.
 
 ## Options considered
 
@@ -66,7 +72,7 @@ CLAUDE.md
 
 - We maintain the SHA pins to `r-universe-org/actions` ourselves.
 - The image build lives either here (`image/`) or in `bioconductor_salt`. That
-  is decided with the image choice (candidate ADR 0004).
+  is decided with the image choice (candidate ADR 0005).
 - Nothing else runs GPU jobs, so the GPU runner group stays dedicated to this
   repo.
 
@@ -80,8 +86,9 @@ and the first test runs on one host. A personal account has two limits:
   cannot, however, be restricted to `build.yml` alone. Any workflow in this
   repo could target them, so CLAUDE.md rule 5 and review of every change
   under `.github/workflows/` are the only guard.
-- **Environments.** Environments with required reviewers (ADR 0001) are
-  available on personal repositories only when the repository is public.
+- **Environments.** Environments with required reviewers are available on
+  personal repositories only when the repository is public. Approval no
+  longer uses an Environment (ADR 0004), so this limit does not affect it.
 
 Before production, transfer the repository to an organization and move the
 runners into a runner group restricted to this repository and workflow.
@@ -90,4 +97,4 @@ runners into a runner group restricted to this repository and workflow.
 
 - Which organization should the repository move to before production?
 - Is a public or private repo preferred? Public logs are standard for
-  r-universe. Private repos affect Environment availability.
+  r-universe.
