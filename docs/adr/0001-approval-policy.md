@@ -1,4 +1,4 @@
-# 0001. Run only accepted Bioconductor packages that declare GPU_reliance, and approved submissions
+# 0001. Run only accepted Bioconductor packages that declare GPU_reliance, and approved submissions that declare it
 
 - Status: Proposed
 - Date: 2026-10-15
@@ -37,15 +37,17 @@ Which packages run today:
 2. **Manual runs** (`workflow_dispatch`) of a package that is on that list
    need no extra approval.
 3. **The only other packages that run** are submissions in `biocstaging`
-   that have been approved.
+   that have been approved and that declare `GPU_reliance` at the approved
+   commit (the same rule as item 1). Approval alone is not enough.
    - The approval is `/approve` from a member of
      `Bioconductor/packagereviewers` on the submission's BiocContributions
      issue, as described in ADR 0004. This replaces the GitHub Environment
      (`gpu-untrusted`) with required reviewers that this ADR first proposed.
    - The approval applies to a specific package and commit.
    - Any other package is blocked. That includes a package that is neither on
-     the list in item 1 nor a submission, and a manual run of such a package.
-     The approval process applies only to submissions.
+     the list in item 1 nor a submission, an approved submission that does
+     not declare `GPU_reliance`, and a manual run of any of these. The
+     approval process applies only to submissions.
 4. Submissions are never built on GPU runners automatically, from issue
    events or from labels.
 5. Changes to this repo's workflows need review (branch protection plus

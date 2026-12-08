@@ -93,7 +93,7 @@ Findings in the r-universe actions that affect us:
    - For an approved `biocstaging` submission, it reads `.BBSoptions` at the
      approved commit and checks the approval and the approver (ADR 0004).
    - It refuses any package that is neither on the list nor an approved
-     submission.
+     submission that declares `GPU_reliance`.
    - Python, `scripts/select_gpu_packages.py`.
    - Inputs (such as a package name from `workflow_dispatch`) arrive via
      `env:`.
@@ -122,8 +122,8 @@ Findings in the r-universe actions that affect us:
 
 The triggers are `schedule` (the full GPU list of packages in the Bioconductor
 universe) and `workflow_dispatch`. A `workflow_dispatch` run is either a
-package on that list, or an approved `biocstaging` submission started by
-BiocContributions after `/approve` from a member of
+package on that list, or an approved `biocstaging` submission that declares
+`GPU_reliance`, started by BiocContributions after `/approve` from a member of
 `Bioconductor/packagereviewers`. Nothing else runs. See ADR 0001 and
 ADR 0004.
 

@@ -52,6 +52,8 @@ that pulls them from GitHub.
    confirms that:
    - the package is in `biocstaging`,
    - the commit is the one its standard build passed on,
+   - `.BBSoptions` at that commit declares `GPU_reliance` as exactly
+     `required` or `optional`,
    - the issue is open and has the flag, and
    - the approver is a member of `Bioconductor/packagereviewers`.
 5. **One commit.** An approval applies to one commit. A new commit needs a
@@ -67,7 +69,8 @@ that pulls them from GitHub.
    Bioconductor universe (ADR 0001, decision item 1), with no approval.
 8. **Everything else is blocked.** A package that is neither on the
    scheduled list (ADR 0001, decision item 1) nor an approved `biocstaging`
-   submission is not built. The input checks in item 4 refuse manual runs of
+   submission that declares `GPU_reliance` is not built. Approval alone is
+   not enough. The input checks in item 4 refuse manual runs of
    such packages. The approval process applies only to submissions.
 9. **Results.** The GPU job uploads its results as a GitHub artifact. An
    internal system pulls them with a read-only token limited to this
