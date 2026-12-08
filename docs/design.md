@@ -207,7 +207,7 @@ ADR 0004.
   `linux-gpu-release-x86_64`, or should GPU results reuse `linux-*` under a
   separate universe?
 
-### Image (candidate ADR 0005)
+### Image (candidate ADR 0006)
 - Option 1: layer CUDA onto `ghcr.io/r-universe-org/base-image`. This matches
   r-universe's R setup, so the actions work unchanged.
 - Option 2: use `ghcr.io/bioconductor/bioconductor_salt:*nvidia-noble*`. This

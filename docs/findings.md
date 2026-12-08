@@ -90,18 +90,38 @@ status. The internal system should treat all five plus `FAIL` as valid.
 | All `uses:` | `@v12`, `@v3`, `@master` | Pin by SHA (rule 3). See the next section. |
 | Everything | Triggers `push`, `workflow_dispatch` | Only `workflow_dispatch` and `schedule` (rule 5). |
 
-## Pinning limits
+## Pinning limits and upstream changes
 
 Pinning `r-universe-org/actions` by SHA pins its `action.yml` files, but
 those call `actions/download-artifact@v8` and `actions/upload-artifact@v7`
-by tag. We cannot pin those from our workflow. Options:
+by tag. We cannot pin those from our workflow. Also, `v12` (actions) and
+`v3` (workflows) are branches, not tags, so Dependabot cannot report changes
+to them.
 
-1. Accept it and record the decision in an ADR.
-2. Copy the five actions into this repo with the source and commit noted
-   (CLAUDE.md allows this) and pin the inner actions ourselves.
+Proposed in ADR 0005: copy the six actions we use (the five above plus
+`bioc-check`) into `actions/`, pin the inner actions ourselves, record the
+upstream commit, and run a weekly workflow on a GitHub-hosted runner that
+opens an issue when upstream changes. A maintainer reviews each change.
 
-Option 2 is safer but we then track upstream changes. I lean to option 2;
-needs a decision.
+## Decisions (2026-12-08)
+
+- Follow the r-universe data-package pattern. In
+  `actions/before-build/package.sh`, a package with `type = data` gets
+  `skip=windows,macos,wasm`. What remains is `source`, `linux` and
+  (for Bioconductor) `bioconductor`. GPU builds run the same set, with
+  Linux limited to `x86_64`.
+- Keep the BiocCheck job (`bioc-checks` artifact, `Conclude: bioc-checks`).
+  It needs no GPU, so it runs on a GitHub-hosted runner, not on the GPU host.
+  To test: whether `bioc-check` needs the package installed, which fails
+  without CUDA on that runner.
+- R versions follow Bioconductor: R 4.7 for devel and R 4.6 for release.
+  The Linux GPU job runs once per version, `x86_64` only, the same two-job
+  shape as the r-universe Linux matrix (`devel`, `release`).
+  This means two CUDA images, one per R version, each pinned by digest.
+  Not decided: whether the GPU job runs both versions every time, or only the
+  one that matches the package's Bioconductor branch (BiocStaging submissions
+  target devel). Needs an answer before `build.yml` is written.
+- The actions are copied and tracked as in ADR 0005 (proposed).
 
 ## Ways to get CUDA into the container
 
@@ -179,7 +199,8 @@ expect.
 
 ## Open questions
 
-1. Copy the r-universe actions into this repo (option 2) or accept inner tags?
+1. Does the GPU job run both R 4.7 and 4.6, or only the one for the
+   package's Bioconductor branch? (Draft ADR 0005 covers only the actions.)
 2. CUDA version for the image, and the driver version on the Jetstream2 GPU.
 3. Does GCC on Ubuntu 26.04 work with that nvcc, and does RbowtieCuda build?
 4. Can rootless Docker run `--gpus all` for runner container jobs? (Toolkit
