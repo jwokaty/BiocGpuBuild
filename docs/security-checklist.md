@@ -11,12 +11,12 @@ How to use this list: check an item off when it is done, and add the date and th
 - [ ] Packages already in the Bioconductor universe that declare `GPU_reliance` run on a schedule without approval. (decided, as in ADR 0001)
 - [ ] A BiocStaging package is built on a GPU only after its standard BiocStaging build passed, it declares `GPU_reliance`, and it is approved. The approval applies to one commit. (decided)
 - [ ] A package whose BiocStaging issue is closed without the `package accepted` label is removed from the GPU list, and its queued runs are cancelled. (decided)
+- [ ] Job containers can reach only the hosts in `docs/design.md` control 8. Hosts are added through reviewed changes, and the rule can be loosened later by a recorded decision. (decided, as in ADR 0003)
+- [ ] An internal system pulls the results from GitHub artifacts. The GPU VM does not connect to any internal system. (decided)
 - [ ] No review or scan can prove a package is safe. Isolation of the machine is the main protection. (assumed)
 - [ ] BiocStaging packages run on a dedicated Jetstream2 VM, not on a machine used by lab members. (proposed)
 
-Differences from the draft ADRs (status: Proposed, dated 2026-10-15). A new ADR that supersedes the old text is needed before they are accepted (CLAUDE.md rule 6):
-- ADR 0001 also requires approval for submissions, but through a GitHub Environment with required reviewers. This checklist uses `/approve` on the BiocContributions issue instead. The ADR needs updating to say which mechanism is used.
-- ADR 0003 limits outbound traffic to the hosts listed in `docs/design.md`. Section 6 of this checklist blocks internal addresses and allows the internet, and treats a domain allow-list as optional.
+ADR 0004 (Proposed) records the approval mechanism (`/approve` on the BiocContributions issue) and the pull model for results. It replaces the approval mechanism in ADR 0001, which describes a GitHub Environment with required reviewers. Until ADR 0004 is accepted, the two differ.
 
 ## 2. Jetstream2 VM and allocation
 
@@ -74,12 +74,17 @@ Differences from the draft ADRs (status: Proposed, dated 2026-10-15). A new ADR 
 
 - [ ] Block outbound traffic from job containers to private address ranges, link-local addresses and the VM itself.
 - [ ] Block access to the cloud metadata address (`169.254.169.254`) from job containers.
-- [ ] Allow outbound traffic to the internet, which builds need to download dependencies.
+- [ ] Allow outbound traffic only to the hosts in `docs/design.md` control 8: GitHub (actions, artifacts, `ghcr.io`), `*.r-universe.dev`, CRAN and Bioconductor mirrors, Ubuntu apt mirrors, and `nvcr.io` if the image comes from there. Block everything else.
+- [ ] Filter by domain with a proxy or DNS filtering on the VM. Jetstream2 security groups filter by address only, and the addresses of these hosts change.
+- [ ] Make the proxy the only route for job containers, and block direct outbound connections from containers.
+- [ ] Log denied requests, and make the denied host visible in the job log.
+- [ ] Add a host only through a pull request that states the reason and is reviewed by the code owners. Hosts that packages may need include `zenodo.org`, the AnnotationHub and ExperimentHub data hosts, NCBI and Ensembl.
+- [ ] Loosening the rule needs a named decision-maker and a short ADR. The fallback is to block only internal addresses and a list of protected public addresses, and allow the rest.
 - [ ] Allow no inbound connections to job containers.
 - [ ] With rootful Docker: put host rules in the `DOCKER-USER` chain. The `ufw` firewall does not filter container traffic. Do not edit Docker's own rules. Rules differ if Docker uses its nftables backend.
 - [ ] With rootless Docker: container traffic leaves the VM as traffic from the runner account's processes, so host rules need to match that account instead of the Docker bridge. **(verify)**
 - [ ] Test from inside a job container that these addresses are unreachable: an internal address, the metadata address, another VM in the allocation.
-- [ ] Consider an allow-list of domains through a proxy only if the policy requires it. Many packages download data during install or tests.
+- [ ] Keep these blocks even if the rule is loosened: internal addresses, the metadata address, and the public addresses of other build machines and allocation VMs. Check that those other machines accept connections only from named addresses, not from "anything on Jetstream2".
 
 ## 7. GitHub runner
 
@@ -130,8 +135,9 @@ These checks raise warnings for a person to read. They do not make a package saf
 ## 11. Results and publishing
 
 - [ ] The job that runs package code only creates the artifact bundle.
-- [ ] A separate job on a GitHub-hosted runner publishes results. Only this job holds credentials for the destination.
-- [ ] Check `summary.json` against the schema before publishing.
+- [ ] The GPU job uploads results as a GitHub artifact. An internal system pulls them. The GPU VM does not connect to it.
+- [ ] The internal system uses a read-only token limited to this repository.
+- [ ] The pulling side checks `summary.json` against the schema and ignores anything unexpected.
 - [ ] Set artifact retention explicitly.
 - [ ] Review logs for secrets or internal addresses before they are made public.
 
@@ -160,6 +166,9 @@ This instance is not containerized. BBS builds run directly on the host.
 - [ ] How to link a BiocStaging package to its issue.
 - [ ] Whether the institution that hosts each machine requires approval to run third-party code.
 - [ ] GPU flavors available in the Jetstream2 allocation (full GPU or a share) and their memory.
+- [ ] Whether the `administration required` flag can be used to mark issues that need `/approve`.
+- [ ] How to enforce the domain list on the VM (proxy or DNS filtering).
+- [ ] Who runs the internal system that pulls results, and who owns its token.
 - [ ] The items marked **(verify)** above.
 
 ## 15. Resources
